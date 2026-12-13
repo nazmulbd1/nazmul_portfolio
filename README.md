@@ -4,8 +4,8 @@ Full-stack developer portfolio built with **Next.js (App Router)** on the fronte
 
 ## Live Links
 
-- **Portfolio (Frontend):** https://nazmul-portfolio-three.vercel.app
-- **Admin Dashboard:** https://nazmul-portfolio-three.vercel.app/admin
+- **Portfolio (Frontend):** https://nazmulsheikhnahid.vercel.app
+- **Admin Dashboard:** https://nazmulsheikhnahid.vercel.app/admin
 - **Backend API Health:** https://nazmul-portfolio-api.onrender.com/api/health
 
 ## Architecture
