@@ -121,14 +121,21 @@ export default async function ProjectDetailPage({ params }) {
               </div>
             </div>
 
-            <div className="flex flex-col gap-3">
-              <Button href={project.links.live} external>
-                Live demo
-              </Button>
-              <Button href={project.links.github} external variant="outline">
-                Source code
-              </Button>
-            </div>
+            {(project.links.live && project.links.live !== "#") ||
+            (project.links.github && project.links.github !== "#") ? (
+              <div className="flex flex-col gap-3">
+                {project.links.live && project.links.live !== "#" ? (
+                  <Button href={project.links.live} external>
+                    Live demo
+                  </Button>
+                ) : null}
+                {project.links.github && project.links.github !== "#" ? (
+                  <Button href={project.links.github} external variant="outline">
+                    Source code
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
           </aside>
         </div>
       </div>

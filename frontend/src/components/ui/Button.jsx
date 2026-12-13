@@ -42,6 +42,16 @@ export default function Button({
       );
     }
 
+    // Download links and external URLs should use a native anchor tag instead of
+    // Next.js client-side routing/prefetching.
+    if (props.download !== undefined || /^https?:\/\//i.test(href)) {
+      return (
+        <a href={href} className={classes} {...props}>
+          {children}
+        </a>
+      );
+    }
+
     return (
       <Link href={href} className={classes} {...props}>
         {children}
