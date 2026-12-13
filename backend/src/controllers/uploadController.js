@@ -19,7 +19,13 @@ const ApiError = require("../utils/ApiError");
 // fresh clone works without any manual setup. Also exported so the server can
 // serve this folder as static files.
 const uploadsDir = path.join(__dirname, "..", "..", "uploads");
-fs.mkdirSync(uploadsDir, { recursive: true });
+try {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+} catch {
+  // Serverless hosts (Vercel) mount a read-only filesystem, so the folder
+  // cannot be created there. That is fine: production uploads go to Cloudinary,
+  // and this local fallback is only used on hosts with a writable disk.
+}
 
 if (env.cloudinaryEnabled) {
   cloudinary.config({
