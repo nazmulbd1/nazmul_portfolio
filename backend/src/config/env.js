@@ -67,6 +67,19 @@ const env = {
   },
 };
 
+// CLIENT_URL accepts a single origin or a comma-separated list (for example a
+// Vercel production domain plus its preview domains). env.clientUrls feeds CORS
+// so every listed frontend is allowed, while env.clientUrl stays the one
+// canonical frontend address used by server-to-server calls such as the cache
+// revalidation webhook, which needs a single URL.
+const parsedClientUrls = env.clientUrl
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+env.clientUrls = parsedClientUrls.length > 0 ? parsedClientUrls : ["http://localhost:3000"];
+env.clientUrl = env.clientUrls[0];
+
 env.isProduction = env.nodeEnv === "production";
 
 // True only when Cloudinary is fully configured.

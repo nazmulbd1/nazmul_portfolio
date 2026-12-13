@@ -17,10 +17,17 @@ const { notFound, errorHandler } = require("./src/middleware/errorHandler");
 
 const app = express();
 
-// Only the portfolio frontend is allowed to call this API (CLIENT_URL).
+// Hosts like Render put the app behind a reverse proxy, so the visitor's real IP
+// arrives in the X-Forwarded-For header. Trusting exactly one hop lets
+// express-rate-limit read that IP instead of refusing the request.
+app.set("trust proxy", 1);
+
+// Only the portfolio frontend is allowed to call this API. CLIENT_URL may list
+// several origins (comma-separated), which lets a Vercel preview domain work
+// alongside the production domain.
 app.use(
   cors({
-    origin: env.clientUrl,
+    origin: env.clientUrls,
     credentials: true,
   }),
 );
