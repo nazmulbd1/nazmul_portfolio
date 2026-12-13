@@ -2,6 +2,12 @@
 
 Full-stack developer portfolio built with **Next.js (App Router)** on the frontend and **Express.js + MongoDB** on the backend, including an admin dashboard for managing projects, skills, profile details, file uploads, and contact messages.
 
+## Live Links
+
+- **Portfolio (Frontend):** https://nazmul-portfolio-three.vercel.app
+- **Admin Dashboard:** https://nazmul-portfolio-three.vercel.app/admin
+- **Backend API Health:** https://nazmul-portfolio-api.onrender.com/api/health
+
 ## Architecture
 
 - **`frontend/`** — Next.js 16, React 19, Tailwind CSS v4, React Three Fiber, GSAP, Lenis.
