@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Local environment file (contains secrets) - never commit this
+.env
+
+# Uploaded files (profile photo, resume) - runtime data, not source
+uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db

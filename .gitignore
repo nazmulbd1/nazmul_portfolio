@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment files (real secrets stay on your machine)
+.env
+.env.local
+.env.*.local
+
+# Local fallback uploads (runtime data - production uses Cloudinary)
+backend/uploads/
+
+# Next.js build output
+frontend/.next/
+frontend/out/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
