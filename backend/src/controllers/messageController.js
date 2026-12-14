@@ -32,9 +32,12 @@ async function createMessage(req, res) {
   const data = parseMessageBody(req.body);
   const savedMessage = await Message.create(data);
 
-  // Notify the admin. sendMessageNotification never throws, so a mail problem
-  // cannot stop the message from being stored.
-  await sendMessageNotification(savedMessage);
+  // Notify the admin in the background, without making the visitor wait: the
+  // message is already stored, and sending mail can take seconds - or, when the
+  // host blocks outbound SMTP (the Render free tier does), the full connection
+  // timeout. sendMessageNotification never throws, so a mail failure is logged
+  // and nothing else is affected.
+  void sendMessageNotification(savedMessage);
 
   res.status(201).json({
     message: "Message sent successfully.",

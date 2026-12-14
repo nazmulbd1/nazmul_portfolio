@@ -20,6 +20,12 @@ function getTransporter() {
     transporter = nodemailer.createTransport({
       service: "gmail",
       auth: { user: env.mail.user, pass: env.mail.appPassword },
+      // Fail quickly instead of holding a socket for nodemailer's default
+      // two-minute connection timeout. Hosts that block outbound SMTP (the
+      // Render free tier blocks it) otherwise leave every send hanging.
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
     });
   }
   return transporter;
