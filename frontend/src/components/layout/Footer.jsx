@@ -56,7 +56,7 @@ export default async function Footer({ profile }) {
         </div>
 
         {/* Contact */}
-        <div>
+        <div className="min-w-0">
           <h3 className="text-xs font-semibold tracking-[0.2em] text-fg/70 uppercase">
             Get in touch
           </h3>
@@ -64,7 +64,7 @@ export default async function Footer({ profile }) {
             <li>
               <a
                 href={`mailto:${profile.email}`}
-                className="text-sm text-fg/50 transition-colors hover:text-fg"
+                className="text-sm text-fg/50 transition-colors hover:text-fg truncate block"
               >
                 {profile.email}
               </a>
