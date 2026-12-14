@@ -22,9 +22,9 @@ export default async function Footer({ profile }) {
 
   return (
     <footer className="border-t border-fg/10 bg-surface">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 grid-cols-2 md:grid-cols-3">
         {/* Brand */}
-        <div>
+        <div className="col-span-2 md:col-span-1">
           <Link href="/" className="flex items-center gap-3">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 text-xs font-bold text-white">
               {profile.initials}
