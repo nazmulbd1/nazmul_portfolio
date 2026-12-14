@@ -22,7 +22,7 @@ export default async function Footer({ profile }) {
 
   return (
     <footer className="border-t border-fg/10 bg-surface">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 grid-cols-2 md:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-x-6 gap-y-10 px-5 py-14 sm:px-8 grid-cols-2 md:grid-cols-3 md:gap-x-10">
         {/* Brand */}
         <div className="col-span-2 md:col-span-1">
           <Link href="/" className="flex items-center gap-3">
@@ -64,7 +64,7 @@ export default async function Footer({ profile }) {
             <li>
               <a
                 href={`mailto:${profile.email}`}
-                className="text-sm text-fg/50 transition-colors hover:text-fg"
+                className="text-sm text-fg/50 transition-colors hover:text-fg break-all"
               >
                 {profile.email}
               </a>
