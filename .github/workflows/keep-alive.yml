@@ -1,0 +1,24 @@
+# Keeps the free Render backend from spinning down.
+#
+# Render stops a free instance after ~15 minutes without traffic. The next
+# visitor then waits 30-60 seconds while it boots again, which is what made the
+# contact form sit on "Sending..." for so long. A ping every few minutes keeps
+# the instance warm so real visitors always get an instant response.
+name: Keep backend awake
+
+on:
+  schedule:
+    # Every 5 minutes. A shorter interval than Render's 15-minute idle window
+    # leaves room for GitHub delaying a scheduled run.
+    - cron: "*/5 * * * *"
+  # Lets you run the ping by hand from the Actions tab.
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the API health endpoint
+        run: |
+          curl --silent --show-error --fail --max-time 90 \
+            https://nazmul-portfolio-api.onrender.com/api/health
