@@ -66,7 +66,7 @@ export default async function Footer({ profile }) {
                 href={`mailto:${profile.email}`}
                 className="text-sm text-fg/50 transition-colors hover:text-fg truncate block"
               >
-                Gmail
+                Email
               </a>
             </li>
             {profile.socials.map((social) => (
