@@ -9,6 +9,12 @@ export function useScrollSpy(sectionIds, offset = 140) {
 
   useEffect(() => {
     function handleScroll() {
+      // If none of the tracked sections exist in the DOM (e.g. on a detail
+      // page), don't update — the Navbar derives the active id from the
+      // pathname instead.
+      const anyExists = sectionIds.some((id) => document.getElementById(id));
+      if (!anyExists) return;
+
       const scrollPosition = window.scrollY + offset;
       let current = sectionIds[0] ?? "";
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,16 @@ const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
 export default function Navbar({ profile }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const activeId = useScrollSpy(SECTION_IDS);
+  const pathname = usePathname();
+  const scrollActiveId = useScrollSpy(SECTION_IDS);
+
+  // On non-home routes the scroll-spy has no sections to observe, so derive
+  // the active id from the pathname instead of relying on scroll position.
+  const activeId = pathname === "/"
+    ? scrollActiveId
+    : pathname.startsWith("/projects")
+      ? "projects"
+      : "";
 
   // Give the navbar a background once the page is scrolled a little.
   useEffect(() => {
