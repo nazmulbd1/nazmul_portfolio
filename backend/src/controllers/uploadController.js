@@ -6,10 +6,15 @@
 //   - The local `uploads/` folder otherwise, served back at `/uploads/...`.
 // Either way the endpoint returns the stored file's public URL, which the admin
 // panel saves in the profile (avatar / resumeUrl).
+//
+// Every uploaded picture is converted to WebP before it is stored, so all the
+// images the site serves are small and in one consistent format. Resumes and
+// other documents are stored untouched.
 
 const path = require("path");
 const fs = require("fs");
 const multer = require("multer");
+const sharp = require("sharp");
 const { v2: cloudinary } = require("cloudinary");
 
 const env = require("../config/env");
@@ -116,6 +121,20 @@ function uploadToCloudinary(buffer, options) {
   });
 }
 
+// Rewrites an uploaded picture as WebP. WebP is far smaller than PNG or JPEG at
+// the same visual quality, and every current browser can display it.
+async function toWebp(file) {
+  // Animated images keep their frames; everything else is a single page.
+  const animated = file.mimetype === "image/gif" || file.mimetype === "image/webp";
+  const image = sharp(file.buffer, { animated });
+
+  // Phone photos usually store their rotation in EXIF, which a WebP conversion
+  // drops, so the rotation has to be baked into the pixels first.
+  if (!animated) image.rotate();
+
+  return image.webp({ quality: 82 }).toBuffer();
+}
+
 // Responds with the stored file's public URL.
 async function saveUpload(req, res, next) {
   try {
@@ -130,7 +149,20 @@ async function saveUpload(req, res, next) {
       throw new ApiError(400, `File is larger than ${limit} MB.`);
     }
 
-    const fileName = buildFileName(req.file);
+    // Pictures are stored as WebP, so what gets written out is a converted copy.
+    let buffer = req.file.buffer;
+    let fileName = buildFileName(req.file);
+
+    if (kind === "image") {
+      try {
+        buffer = await toWebp(req.file);
+      } catch {
+        throw new ApiError(400, "Could not process that image.");
+      }
+      // The stored picture is WebP whatever the original format was.
+      fileName = `${fileName.replace(/\.[^.]+$/, "")}.webp`;
+    }
+
     let url;
 
     if (env.cloudinaryEnabled) {
@@ -140,7 +172,7 @@ async function saveUpload(req, res, next) {
       const publicId =
         kind === "resume" ? fileName : fileName.replace(/\.[^.]+$/, "");
 
-      const result = await uploadToCloudinary(req.file.buffer, {
+      const result = await uploadToCloudinary(buffer, {
         folder: `portfolio/${kind === "resume" ? "resumes" : "avatars"}`,
         resource_type: resourceType,
         public_id: publicId,
@@ -148,7 +180,7 @@ async function saveUpload(req, res, next) {
 
       url = result.secure_url;
     } else {
-      await fs.promises.writeFile(path.join(uploadsDir, fileName), req.file.buffer);
+      await fs.promises.writeFile(path.join(uploadsDir, fileName), buffer);
       url = `${env.serverUrl}/uploads/${fileName}`;
     }
 
@@ -156,7 +188,7 @@ async function saveUpload(req, res, next) {
       url,
       name: req.file.originalname,
       type: kind,
-      size: req.file.size,
+      size: buffer.length,
     });
   } catch (error) {
     next(error);
