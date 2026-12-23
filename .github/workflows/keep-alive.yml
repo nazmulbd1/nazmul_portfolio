@@ -20,5 +20,11 @@ jobs:
     steps:
       - name: Ping the API health endpoint
         run: |
-          curl --silent --show-error --fail --max-time 90 \
+          curl --silent --show-error --fail \
+            --connect-timeout 15 \
+            --max-time 90 \
+            --retry 5 \
+            --retry-all-errors \
+            --retry-delay 10 \
+            --retry-max-time 300 \
             https://nazmul-portfolio-api.onrender.com/api/health
