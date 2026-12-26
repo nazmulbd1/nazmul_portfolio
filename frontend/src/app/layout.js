@@ -50,7 +50,7 @@ export default async function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="flex min-h-full flex-col">
+      <body suppressHydrationWarning className="flex min-h-full flex-col">
         <Navbar profile={profile} />
         <main className="flex-1">{children}</main>
         <Footer profile={profile} />

@@ -14,16 +14,14 @@ const FALLBACK_PROFILE = {
   description:
     "Frontend developer focused on React.js and Next.js. Currently learning backend development with Node.js, Express.js and MongoDB to become a full-stack (MERN) developer.",
   availability: "Open to freelance & remote work",
-  email: "your-email@example.com",
+  email: "nazmulsheikhnahid@gmail.com",
   resumeUrl: "/resume.pdf",
-  avatar: "",
-  avatarPosition: { x: 50, y: 50 },
+  avatar: "/images/avatar.webp",
+  avatarPosition: { x: 50, y: 0 },
   socials: [
-    { label: "GitHub", href: "https://github.com/your-username" },
-    { label: "LinkedIn", href: "https://linkedin.com/in/your-username" },
-    { label: "Facebook", href: "https://facebook.com/your-username" },
-    { label: "Twitter", href: "https://twitter.com/your-username" },
-    { label: "WhatsApp", href: "https://wa.me/your-number" },
+    { label: "GitHub", href: "https://github.com/nazmulbd1" },
+    { label: "Facebook", href: "https://www.facebook.com/nazmulsheikhnahid.1" },
+    { label: "WhatsApp", href: "https://wa.me/8801748052136" },
   ],
   aboutParagraphs: [
     "I am Nazmul Sheikh Nahid, a frontend developer who enjoys turning ideas into clean, interactive interfaces. I started with HTML and CSS, then moved on to JavaScript, React.js, Tailwind CSS and Next.js.",
@@ -81,8 +79,15 @@ function normalizeProfile(raw) {
 export async function getProfile() {
   "use cache";
   cacheTag("profile");
-  cacheLife("hours");
 
   const data = await fetchContent("/content/profile");
-  return normalizeProfile(data?.profile ?? FALLBACK_PROFILE);
+  if (data?.profile) {
+    cacheLife("hours");
+    return normalizeProfile(data.profile);
+  }
+
+  // Keep fallback cache short so transient backend outages recover quickly,
+  // while keeping stale >= 300s so Next.js 16 Cache Components can prerender the App Shell.
+  cacheLife("minutes");
+  return normalizeProfile(FALLBACK_PROFILE);
 }

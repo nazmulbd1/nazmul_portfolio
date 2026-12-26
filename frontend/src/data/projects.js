@@ -16,86 +16,63 @@ export const featuredProjectCount = 3;
 
 const FALLBACK_PROJECTS = [
   {
-    slug: "portfolio-website",
-    title: "3D Portfolio Website",
+    slug: "e-commerce-website",
+    title: "Ecobazar",
     category: "Frontend",
     year: "2026",
-    status: "In progress",
+    status: "Completed",
     summary:
-      "A modern personal portfolio with a 3D hero animation, smooth scrolling and a responsive layout.",
+      "An organic e-commerce storefront with category filtering, product browsing and a responsive shopping interface.",
     description:
-      "This portfolio is built with Next.js App Router and Tailwind CSS. The hero section uses React Three Fiber to render an animated 3D object, and every section animates into view as you scroll. A contact form posts messages to an Express + MongoDB backend.",
-    tech: ["Next.js", "React.js", "Tailwind CSS", "React Three Fiber"],
+      "Built with React.js, Next.js and Tailwind CSS to deliver a clean online grocery shopping experience.",
+    tech: ["Next.js", "React.js", "Tailwind CSS"],
     features: [
-      "3D animated hero rendered with React Three Fiber",
-      "Scroll-reveal animations with the IntersectionObserver API",
-      "Fully responsive layout with a mobile navigation menu",
-      "Contact form connected to an Express.js API",
-    ],
-    gradient: "from-violet-600 via-indigo-600 to-cyan-500",
-    image: null,
-    links: { live: "#", github: "#" },
-  },
-  {
-    slug: "task-manager",
-    title: "Task Manager App",
-    category: "Full-stack",
-    year: "2026",
-    status: "In progress",
-    summary:
-      "A CRUD task manager where users can create, update and delete their daily tasks.",
-    description:
-      "A practice project for learning the MERN stack. The frontend is built with React.js and Tailwind CSS, and the backend exposes REST endpoints built with Express.js and MongoDB.",
-    tech: ["React.js", "Tailwind CSS", "Node.js", "Express.js", "MongoDB"],
-    features: [
-      "Create, read, update and delete tasks",
-      "REST API built with Express.js",
-      "Data stored in MongoDB",
-      "Loading and error states on the frontend",
+      "Responsive product catalog and category filters",
+      "Clean, modern storefront UI",
     ],
     gradient: "from-emerald-500 via-teal-500 to-cyan-500",
-    image: null,
-    links: { live: "#", github: "#" },
+    image: "/images/Ecobazar-Organic.webp",
+    links: { live: "https://nazmulbd.vercel.app/", github: "https://github.com/nazmulbd1/ecobazar" },
   },
   {
-    slug: "product-landing-page",
-    title: "Product Landing Page",
-    category: "Frontend",
-    year: "2025",
+    slug: "kahalur-uttorsuri",
+    title: "Kahalur Uttorsuri",
+    category: "Full-stack",
+    year: "2026",
     status: "Completed",
     summary:
-      "A responsive one-page landing site built with plain HTML, CSS and Bootstrap.",
+      "A community organization web platform with activities, archive, team, membership and bilingual support.",
     description:
-      "One of my early practice projects. The goal was to get comfortable with semantic HTML, the Bootstrap grid system and responsive breakpoints before moving on to React.js.",
-    tech: ["HTML5", "CSS3", "Bootstrap"],
+      "Built with Next.js on the frontend and Node.js, Express.js and MongoDB on the backend, featuring member authentication and dark mode.",
+    tech: ["Next.js", "React.js", "Tailwind CSS", "Node.js", "Express.js", "MongoDB"],
     features: [
-      "Mobile-first responsive layout",
-      "Bootstrap grid and components",
-      "Sticky navigation bar with smooth scrolling",
-      "Reusable section styling",
+      "Member authentication and join flow",
+      "Bilingual Bangla/English interface with dark mode",
     ],
-    gradient: "from-orange-500 via-amber-500 to-yellow-400",
-    image: null,
-    links: { live: "#", github: "#" },
+    gradient: "from-violet-600 via-indigo-600 to-cyan-500",
+    image: "/images/kahalur_uttorsuri.webp",
+    links: {
+      live: "https://kahalur-uttorsuri.vercel.app/",
+      github: "https://github.com/nazmulbd1/kahalur_uttorsuri",
+    },
   },
   {
-    slug: "weather-app",
-    title: "Weather App",
+    slug: "business-website",
+    title: "Slate",
     category: "Frontend",
-    year: "2025",
+    year: "2026",
     status: "Completed",
-    summary: "A small weather app that fetches live data from a public REST API.",
+    summary: "A modern responsive business website with clean typography and interactive sections.",
     description:
-      "Built to practise working with APIs in React.js: fetching data with async/await, handling loading and error states, and rendering the result with Tailwind CSS.",
-    tech: ["React.js", "Tailwind CSS", "REST API"],
+      "Designed and built with Next.js and Tailwind CSS focusing on visual polish and responsive layout.",
+    tech: ["Next.js", "React.js", "Tailwind CSS"],
     features: [
-      "Search weather by city name",
-      "Async data fetching with loading and error states",
-      "Clean card based layout with Tailwind CSS",
+      "Responsive multi-section landing layout",
+      "Fast static rendering with Next.js",
     ],
     gradient: "from-sky-500 via-blue-500 to-indigo-500",
-    image: null,
-    links: { live: "#", github: "#" },
+    image: "/images/slate.webp",
+    links: { live: "https://slatebd.vercel.app/", github: "https://github.com/nazmulbd1/slate" },
   },
 ];
 
@@ -124,12 +101,18 @@ function normalizeProject(project) {
 export async function getProjects() {
   "use cache";
   cacheTag("projects");
-  cacheLife("hours");
 
   const data = await fetchContent("/content/projects");
   const list = Array.isArray(data?.projects) ? data.projects : null;
 
-  return (list ?? FALLBACK_PROJECTS).map(normalizeProject);
+  if (list) {
+    cacheLife("hours");
+    return list.map(normalizeProject);
+  }
+
+  // Keep fallback cache short while remaining eligible for the static App Shell.
+  cacheLife("minutes");
+  return FALLBACK_PROJECTS.map(normalizeProject);
 }
 
 // The projects shown on the home page.

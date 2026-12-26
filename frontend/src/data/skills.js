@@ -51,10 +51,15 @@ function normalizeGroup(group) {
 export async function getSkillGroups() {
   "use cache";
   cacheTag("skills");
-  cacheLife("hours");
 
   const data = await fetchContent("/content/skills");
   const list = Array.isArray(data?.skillGroups) ? data.skillGroups : null;
 
-  return (list ?? FALLBACK_SKILL_GROUPS).map(normalizeGroup);
+  if (list) {
+    cacheLife("hours");
+    return list.map(normalizeGroup);
+  }
+
+  cacheLife("minutes");
+  return FALLBACK_SKILL_GROUPS.map(normalizeGroup);
 }

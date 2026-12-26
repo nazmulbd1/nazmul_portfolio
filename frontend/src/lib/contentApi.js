@@ -13,20 +13,42 @@ function getBaseUrl() {
 // Returns the parsed JSON body, or null when the API is unreachable so the
 // caller can fall back to its bundled defaults. That fallback is what keeps
 // `next build` working even when the backend is not running.
+//
+// Retries transient 5xx / network errors (e.g. while a Render free instance is
+// waking up) before giving up so we don't needlessly serve stale fallbacks.
 export async function fetchContent(path) {
-  try {
-    const response = await fetch(`${getBaseUrl()}${path}`, {
-      headers: { Accept: "application/json" },
-    });
+  const url = `${getBaseUrl()}${path}`;
+  const maxAttempts = 3;
 
-    if (!response.ok) {
-      console.warn(`Content request ${path} failed with status ${response.status}.`);
-      return null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const response = await fetch(url, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(12000),
+      });
+
+      if (response.ok) {
+        return await response.json();
+      }
+
+      const isTransient = response.status >= 500 && response.status < 600;
+      console.warn(
+        `Content request ${path} failed with status ${response.status} (attempt ${attempt}/${maxAttempts}).`,
+      );
+      if (!isTransient || attempt === maxAttempts) {
+        return null;
+      }
+    } catch (error) {
+      console.warn(
+        `Could not reach the content API (${path}, attempt ${attempt}/${maxAttempts}): ${error.message}`,
+      );
+      if (attempt === maxAttempts) {
+        return null;
+      }
     }
 
-    return await response.json();
-  } catch (error) {
-    console.warn(`Could not reach the content API (${path}): ${error.message}`);
-    return null;
+    await new Promise((resolve) => setTimeout(resolve, 1500));
   }
+
+  return null;
 }

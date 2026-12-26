@@ -39,7 +39,14 @@ app.use(express.json({ limit: "1mb" }));
 // resolve directly. These are public, like any file inside a frontend /public.
 app.use("/uploads", express.static(uploadsDir));
 
-// Everything lives under /api and passes through the general rate limiter.
+// Health check lives before the rate limiter so uptime monitors (cron-job.org,
+// GitHub Actions, Render) can ping it freely on GET or HEAD without ever
+// consuming API rate-limit quota.
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok", uptime: process.uptime() });
+});
+
+// Everything else under /api passes through the general rate limiter.
 app.use("/api", apiLimiter, apiRoutes);
 
 // 404 for unknown routes, then the central error handler.
